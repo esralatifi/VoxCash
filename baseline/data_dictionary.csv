@@ -1,0 +1,25 @@
+table,field,type,allowed_values,description
+denominations,denom_id,INTEGER (PK),"10, 50, 100, 200, 500, 1000, 2000",Value of the banknote in denars; also the primary key
+denominations,label,TEXT,"e.g. ""500 denars""",Text the app speaks when the bill is recognized
+denominations,hue_min,INTEGER,0-179,Lower bound of the dominant colour band used by the rule (placeholder until calibrated on real notes)
+denominations,hue_max,INTEGER,0-179,Upper bound of the dominant colour band
+sessions,session_id,TEXT (PK),"S01..S08",One use of the app from opening to closing
+sessions,scenario,TEXT,free text,What the session simulates (normal use, duplicates, missing data, edge case)
+sessions,expected_total,INTEGER,>= 0,Total in denars calculated by hand before running the baseline (ground truth)
+sessions,created_at,TEXT,ISO 8601 timestamp,When the synthetic session was generated
+frames,frame_id,TEXT (PK),"S01_F0001 ...",Unique id of one camera frame; duplicates are removed in preprocessing
+frames,session_id,TEXT (FK),sessions.session_id,Session the frame belongs to
+frames,seq,INTEGER,>= 1,Order of the frame inside its session
+frames,brightness,REAL or NULL,0-255,Mean pixel value of the frame; below 40 counts as too dark; NULL means the value is missing
+frames,blur_var,REAL or NULL,>= 0,Variance of the Laplacian (sharpness); below 100 counts as blurry; NULL means missing
+frames,mean_hue,REAL or NULL,0-179,Dominant hue of the frame (OpenCV scale); used to pick the denomination; NULL means missing
+frames,saturation,REAL or NULL,0-255,Mean colour saturation; below 40 means no coloured bill in view
+frames,true_label,TEXT,"10..2000 or no_bill",Ground truth label of the frame (what is really in front of the camera)
+frames,side,TEXT or NULL,"front, back, NULL",Which side of the bill is shown; NULL for no_bill frames
+frames,gesture,TEXT or NULL,"tap, double_tap, long_press, NULL",Gesture the user made right after this frame (tap = speak total, double tap = undo, long press = reset)
+scan_events,event_id,INTEGER (PK),auto increment,Id of one change to the running total
+scan_events,session_id,TEXT (FK),sessions.session_id,Session the event belongs to
+scan_events,frame_id,TEXT (FK),frames.frame_id,Frame on which the bill was confirmed or the gesture was made
+scan_events,denom_id,INTEGER (FK) or NULL,denominations.denom_id,Bill that was added; NULL for undo and reset events
+scan_events,action,TEXT,"add, undo, reset",What changed the total
+scan_events,running_total,INTEGER,>= 0,Total in denars right after this event

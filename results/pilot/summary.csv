@@ -1,0 +1,5 @@
+method,test_accuracy
+Rule-based baseline (hue + saturation),53.3%
+MobileNetV3Small (Keras),83.3%
+TFLite float32,83.3%
+TFLite quantized,80.0%

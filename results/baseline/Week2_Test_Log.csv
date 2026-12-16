@@ -1,0 +1,15 @@
+test_id,category,description,input,expected_result,actual_result,status,run_at
+TC01,Normal,"Three bills scanned one after another, bill removed in between","S01: 500, 100, 1000 (8 frames each), tap at the end","adds=[500, 100, 1000], total=1600","adds=[500, 100, 1000], total=1600",PASS,2026-11-29 23:18
+TC02,Normal,Every denomination recognized once with the right value,"S02: 10, 50, 100, 200, 500, 1000, 2000","adds=[10, 50, 100, 200, 500, 1000, 2000], total=3860","adds=[10, 50, 100, 200, 500, 1000, 2000], total=3860",PASS,2026-11-29 23:18
+TC03,Missing data,Frames with blank sensor values are skipped without crashing,S04: 3 frames with blank blur_var and mean_hue,"rows_with_missing=3, total=100","rows_with_missing=3, total=100",PASS,2026-11-29 23:18
+TC04,Zero data,"Covered lens (brightness 0) gives light guidance, not a bill",S04: 4 frames with brightness = 0,"says 'I need more light.'=True, counted bills before the 100=0","says 'I need more light.'=True, counted bills before the 100=0",PASS,2026-11-29 23:18
+TC05,Zero data,Session with zero frames returns total 0 and a clear message,S05: empty session,"total=0, message='No camera frames received. I don't see a bill.'","total=0, message='No camera frames received. I don't see a bill.'",PASS,2026-11-29 23:18
+TC06,Duplicate data,Duplicate rows in the file are removed during preprocessing,S03: last 7 rows of the 50 bill copied again in the CSV,duplicates_removed=7,duplicates_removed=7,PASS,2026-11-29 23:18
+TC07,Duplicate data,One bill held still for 40 frames is counted only once,"S03: 200 front on 40 consecutive frames, then a 50","adds=[200, 50], total=250","adds=[200, 50], total=250",PASS,2026-11-29 23:18
+TC08,Edge case,Flipping a bill front to back while in view does not count it twice,"S06: 500 front (6 frames) then 500 back (6 frames), no gap",500 added 1 time,500 added 1 time,PASS,2026-11-29 23:18
+TC09,Edge case,Undo removes the last bill only,"S06: 500, 2000, double tap, 1000",total=1500,total=1500,PASS,2026-11-29 23:18
+TC10,Edge case,Bill seen for fewer than 5 frames is not counted,S07: 200 visible for only 3 frames,"200 counted=False, total=100","200 counted=False, total=100",PASS,2026-11-29 23:18
+TC11,Edge case,Dark and blurry frames give the right spoken guidance,"S07: 4 dark frames, then 4 blurry frames","light message=True, steady message=True","light message=True, steady message=True",PASS,2026-11-29 23:18
+TC12,Edge case,Undo with nothing scanned does not make the total negative,"S08: double tap before any bill, then 50, then long press","says 'Nothing to undo'=True, final total=0","says 'Nothing to undo'=True, final total=0",PASS,2026-11-29 23:18
+TC13,Overall,Every session total matches the total calculated by hand,All 8 sessions,8/8 sessions match,8/8 sessions match,PASS,2026-11-29 23:18
+TC14,Overall,Rule-based classifier on clear bill frames,"All clean, well lit, sharp bill frames",accuracy=100.0%,accuracy=100.0%,PASS,2026-11-29 23:18
