@@ -4,8 +4,6 @@
 Hold a Macedonian banknote in front of the camera, and VoxCash says its value out loud and keeps a running total.
 
 ECS-609 Introduction to Artificial Intelligence · South East European University · 2026/2027
-Esra Latifi · Prof. Azir Aliu
-
 ![Live prototype recognizing a folded 10 denar note](docs/images/live_10_folded.png)
 
 ---
